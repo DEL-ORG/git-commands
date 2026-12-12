@@ -1,0 +1,83 @@
+# name: The workflow title shown in the GitHub Actions dashboard.
+name: Beginner CI Pipeline V2 (Docker Build)
+
+# on: Run automatically on main pushes, or manually from the Actions dashboard.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Allow checkout to read this repository using GitHub's automatic token.
+# No custom secrets or AWS credentials are needed.
+permissions:
+  contents: read
+
+# jobs: V2 uses one job so checkout and Docker commands share the same runner.
+# Separate jobs would not automatically share files or locally built images.
+jobs:
+  ci:
+    name: Build and Inspect Docker Image
+    # runs-on: A GitHub-hosted virtual machine with Docker already available.
+    runs-on: ubuntu-latest
+    # steps: Run from top to bottom; a failed step skips later steps by default.
+    # Unlike V1's separate jobs, these steps do not need needs dependencies.
+    steps:
+      - name: 01 - Checkout Repository
+        # uses: Run an existing action to check out the repository on this runner.
+        uses: actions/checkout@v7
+
+      - name: 02 - Code Quality Check
+        # run: Execute shell commands on the runner.
+        run: echo "SIMULATION - Checking code formatting and linting."
+
+      - name: 03 - Secret Scanning
+        run: echo "SIMULATION - Scanning the repository for exposed credentials and secrets."
+
+      - name: 04 - Static Application Security Testing (SAST)
+        run: echo "SIMULATION - Analyzing source code for security vulnerabilities."
+
+      - name: 05 - Dependency Scanning
+        run: echo "SIMULATION - Checking dependencies for known vulnerabilities."
+
+      - name: 06 - Dockerfile Validation
+        run: echo "SIMULATION - Linting the Dockerfile with Hadolint."
+
+      - name: 07 - Build Docker Image
+        # The dot uses this repository as the build context and its Dockerfile.
+        # -t gives the built image the name git-commands and temporary tag build.
+        run: docker build -t git-commands:build .
+
+      - name: 08 - Trivy Image Scan
+        run: echo "SIMULATION - Scanning the Docker image for vulnerabilities with Trivy."
+
+      - name: 09 - Security Quality Gate
+        # A real gate would fail this step if scan results violate policy.
+        # For now, these messages always succeed and do not validate security.
+        run: |
+          echo "SIMULATION - Reviewing secret, SAST, dependency, and image scan results."
+          echo "SIMULATION - Security quality gate passed; publishing stages may proceed."
+
+      - name: 10 - AWS Authentication
+        run: echo "SIMULATION - Authenticating with AWS. No credentials are used."
+
+      - name: 11 - AWS ECR Login
+        run: echo "SIMULATION - Logging in to the Amazon ECR container registry."
+
+      - name: 12 - Tag Docker Image
+        # Add a meaningful version tag to the existing image without rebuilding.
+        run: docker tag git-commands:build git-commands:1.0.0
+
+      - name: List Docker Images
+        # Show repository, tag, image ID, creation time, and size in the logs.
+        # The build and 1.0.0 tags should have the same image ID.
+        run: docker images
+
+      - name: 13 - Push Docker Image to AWS ECR
+        run: echo "SIMULATION - Pushing the tagged Docker image to Amazon ECR."
+
+      - name: 14 - Pipeline Summary
+        run: |
+          echo "Repository checkout, Docker image build, version tagging, and image listing completed."
+          echo "Local image git-commands:1.0.0 is available only on this job's runner."
+          echo "Quality checks, security scans, the security gate, AWS authentication, ECR login, and publishing were simulated."
+          echo "No image was pushed; this runner and its local images are discarded after the job."
