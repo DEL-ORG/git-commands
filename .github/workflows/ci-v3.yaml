@@ -24,9 +24,9 @@ permissions:
 
 jobs:
   build:
-    name: Build and List Docker Image
+    name: Validate, Build, and List Docker Image
     runs-on: ubuntu-latest
-    # Keep checkout, build, and listing on the same runner.
+    # Keep checkout, validation, build, and listing on the same runner.
     env:
       # Manual runs use the supplied inputs. Push events have no inputs,
       # so the || expressions fall back to git-commands and latest.
@@ -36,6 +36,14 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+
+      - name: Dockerfile Validation – Hadolint
+        # Run a fixed Hadolint version in Docker; -i reads our Dockerfile.
+        # Print all findings, and fail on warnings or errors.
+        # A failed step skips the build and image listing that follow.
+        run: |
+          docker run --rm -i hadolint/hadolint:v2.16.1 \
+            hadolint --format tty --failure-threshold warning - < Dockerfile
 
       - name: Build Docker Image
         # -t sets the image name and tag; . uses this repository's Dockerfile.
