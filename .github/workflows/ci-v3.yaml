@@ -1,0 +1,49 @@
+name: Beginner CI Pipeline V3 (Custom Image Name and Tag)
+
+on:
+  # Automatically build when changes are pushed to either branch.
+  push:
+    branches: [main, develop]
+  # Show image name and tag fields when starting the workflow manually.
+  workflow_dispatch:
+    inputs:
+      image_name:
+        description: "Docker image name in lowercase (for example, git-commands or my-learning-app)"
+        required: true
+        default: git-commands
+        type: string
+      image_tag:
+        description: "Docker image tag (for example, 1.0.0 or demo-v3)"
+        required: true
+        default: latest
+        type: string
+
+# Checkout only needs permission to read the repository.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and List Docker Image
+    runs-on: ubuntu-latest
+    # Keep checkout, build, and listing on the same runner.
+    env:
+      # Manual runs use the supplied inputs. Push events have no inputs,
+      # so the || expressions fall back to git-commands and latest.
+      IMAGE_NAME: ${{ inputs.image_name || 'git-commands' }}
+      IMAGE_TAG: ${{ inputs.image_tag || 'latest' }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Build Docker Image
+        # -t sets the image name and tag; . uses this repository's Dockerfile.
+        # Pass inputs through quoted environment variables to the shell.
+        run: |
+          echo "Building Docker image ${IMAGE_NAME}:${IMAGE_TAG}"
+          docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" .
+
+      - name: List Docker Images
+        # Display image names, tags, IDs, creation times, and sizes in the logs.
+        run: docker images
