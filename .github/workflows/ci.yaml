@@ -1,134 +1,134 @@
-# name: The workflow title shown in the GitHub Actions dashboard.
-name: Beginner CI Pipeline (Simulation)
+# # name: The workflow title shown in the GitHub Actions dashboard.
+# name: Beginner CI Pipeline (Simulation)
 
-# on: Events that start the workflow.
-on:
-  push:
-    branches: [main]
-  workflow_dispatch: # Allows manual execution from the Actions dashboard.
+# # on: Events that start the workflow.
+# on:
+#   push:
+#     branches: [main]
+#   workflow_dispatch: # Allows manual execution from the Actions dashboard.
 
-# jobs: Separate stages displayed in the workflow graph.
-# All jobs below simulate their work; no tools or credentials are needed.
-jobs:
-  checkout_repository:
-    name: 01 - Checkout Repository
-    # runs-on: The runner (virtual machine) that executes this job.
-    # Each job gets its own runner; files are not shared automatically.
-    runs-on: ubuntu-latest
-    # steps: Tasks executed in order within a job.
-    steps:
-      - name: Simulate repository checkout
-        # run: Shell commands executed by the runner.
-        run: echo "SIMULATION - Cloning the Git repository."
+# # jobs: Separate stages displayed in the workflow graph.
+# # All jobs below simulate their work; no tools or credentials are needed.
+# jobs:
+#   checkout_repository:
+#     name: 01 - Checkout Repository
+#     # runs-on: The runner (virtual machine) that executes this job.
+#     # Each job gets its own runner; files are not shared automatically.
+#     runs-on: ubuntu-latest
+#     # steps: Tasks executed in order within a job.
+#     steps:
+#       - name: Simulate repository checkout
+#         # run: Shell commands executed by the runner.
+#         run: echo "SIMULATION - Cloning the Git repository."
 
-  code_quality_check:
-    name: 02 - Code Quality Check
-    # needs: Wait for the named job to succeed before starting this job.
-    needs: checkout_repository
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate code quality validation
-        run: echo "SIMULATION - Checking code formatting and linting."
+#   code_quality_check:
+#     name: 02 - Code Quality Check
+#     # needs: Wait for the named job to succeed before starting this job.
+#     needs: checkout_repository
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate code quality validation
+#         run: echo "SIMULATION - Checking code formatting and linting."
 
-  secret_scanning:
-    name: 03 - Secret Scanning
-    needs: code_quality_check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate secret scanning
-        run: echo "SIMULATION - Scanning the repository for exposed credentials and secrets."
+#   secret_scanning:
+#     name: 03 - Secret Scanning
+#     needs: code_quality_check
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate secret scanning
+#         run: echo "SIMULATION - Scanning the repository for exposed credentials and secrets."
 
-  sast:
-    name: 04 - Static Application Security Testing (SAST)
-    needs: secret_scanning
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate source code security scanning
-        run: echo "SIMULATION - Analyzing source code for security vulnerabilities."
+#   sast:
+#     name: 04 - Static Application Security Testing (SAST)
+#     needs: secret_scanning
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate source code security scanning
+#         run: echo "SIMULATION - Analyzing source code for security vulnerabilities."
 
-  dependency_scanning:
-    name: 05 - Dependency Scanning
-    needs: sast
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate dependency scanning
-        run: echo "SIMULATION - Checking dependencies for known vulnerabilities."
+#   dependency_scanning:
+#     name: 05 - Dependency Scanning
+#     needs: sast
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate dependency scanning
+#         run: echo "SIMULATION - Checking dependencies for known vulnerabilities."
 
-  dockerfile_validation:
-    name: 06 - Dockerfile Validation
-    needs: dependency_scanning
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate Hadolint validation
-        run: echo "SIMULATION - Linting the Dockerfile with Hadolint."
+#   dockerfile_validation:
+#     name: 06 - Dockerfile Validation
+#     needs: dependency_scanning
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate Hadolint validation
+#         run: echo "SIMULATION - Linting the Dockerfile with Hadolint."
 
-  build_docker_image:
-    name: 07 - Build Docker Image
-    needs: dockerfile_validation
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate Docker image build
-        run: echo "SIMULATION - Building the Docker image from the Dockerfile."
+#   build_docker_image:
+#     name: 07 - Build Docker Image
+#     needs: dockerfile_validation
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate Docker image build
+#         run: echo "SIMULATION - Building the Docker image from the Dockerfile."
 
-  trivy_image_scan:
-    name: 08 - Trivy Image Scan
-    needs: build_docker_image
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate Trivy image scan
-        run: echo "SIMULATION - Scanning the Docker image for vulnerabilities with Trivy."
+#   trivy_image_scan:
+#     name: 08 - Trivy Image Scan
+#     needs: build_docker_image
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate Trivy image scan
+#         run: echo "SIMULATION - Scanning the Docker image for vulnerabilities with Trivy."
 
-  security_quality_gate:
-    name: 09 - Security Quality Gate
-    needs: trivy_image_scan
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate security quality gate
-        # A real gate would fail this job if scan results violate policy.
-        # Dependent jobs are skipped by default when a required job fails.
-        run: |
-          echo "SIMULATION - Reviewing secret, SAST, dependency, and image scan results."
-          echo "SIMULATION - Security quality gate passed; publishing stages may proceed."
+#   security_quality_gate:
+#     name: 09 - Security Quality Gate
+#     needs: trivy_image_scan
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate security quality gate
+#         # A real gate would fail this job if scan results violate policy.
+#         # Dependent jobs are skipped by default when a required job fails.
+#         run: |
+#           echo "SIMULATION - Reviewing secret, SAST, dependency, and image scan results."
+#           echo "SIMULATION - Security quality gate passed; publishing stages may proceed."
 
-  aws_authentication:
-    name: 10 - AWS Authentication
-    needs: security_quality_gate
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate AWS authentication
-        run: echo "SIMULATION - Authenticating with AWS. No credentials are used."
+#   aws_authentication:
+#     name: 10 - AWS Authentication
+#     needs: security_quality_gate
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate AWS authentication
+#         run: echo "SIMULATION - Authenticating with AWS. No credentials are used."
 
-  aws_ecr_login:
-    name: 11 - AWS ECR Login
-    needs: aws_authentication
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate Amazon ECR login
-        run: echo "SIMULATION - Logging in to the Amazon ECR container registry."
+#   aws_ecr_login:
+#     name: 11 - AWS ECR Login
+#     needs: aws_authentication
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate Amazon ECR login
+#         run: echo "SIMULATION - Logging in to the Amazon ECR container registry."
 
-  tag_docker_image:
-    name: 12 - Tag Docker Image
-    needs: aws_ecr_login
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate Docker image tagging
-        run: echo "SIMULATION - Tagging the Docker image with an ECR repository and version."
+#   tag_docker_image:
+#     name: 12 - Tag Docker Image
+#     needs: aws_ecr_login
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate Docker image tagging
+#         run: echo "SIMULATION - Tagging the Docker image with an ECR repository and version."
 
-  push_docker_image:
-    name: 13 - Push Docker Image to AWS ECR
-    needs: tag_docker_image
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate Docker image publishing
-        run: echo "SIMULATION - Pushing the tagged Docker image to Amazon ECR."
+#   push_docker_image:
+#     name: 13 - Push Docker Image to AWS ECR
+#     needs: tag_docker_image
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Simulate Docker image publishing
+#         run: echo "SIMULATION - Pushing the tagged Docker image to Amazon ECR."
 
-  pipeline_summary:
-    name: 14 - Pipeline Summary
-    needs: push_docker_image
-    runs-on: ubuntu-latest
-    steps:
-      - name: Display simulated pipeline summary
-        run: |
-          echo "SIMULATION - All 14 pipeline stages completed successfully."
-          echo "No repository was cloned, image built, scans run, AWS authentication performed, or image pushed."
-          echo "Next lesson - Progressively replace these messages with real implementations."
+#   pipeline_summary:
+#     name: 14 - Pipeline Summary
+#     needs: push_docker_image
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Display simulated pipeline summary
+#         run: |
+#           echo "SIMULATION - All 14 pipeline stages completed successfully."
+#           echo "No repository was cloned, image built, scans run, AWS authentication performed, or image pushed."
+#           echo "Next lesson - Progressively replace these messages with real implementations."
