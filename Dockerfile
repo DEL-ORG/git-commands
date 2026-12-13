@@ -1,7 +1,7 @@
 FROM nginx:alpine
 
-COPY index.html /usr/share/nginx/html/index.html
+ADD index.html /usr/share/nginx/html/index.html
 
-EXPOSE 80
+EXPOSE 99999
 
 CMD ["nginx", "-g", "daemon off;"]
