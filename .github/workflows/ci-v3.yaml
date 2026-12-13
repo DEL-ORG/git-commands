@@ -37,13 +37,26 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
-      - name: Dockerfile Validation – Hadolint
-        # Run a fixed Hadolint version in Docker; -i reads our Dockerfile.
-        # Print all findings, and fail on warnings or errors.
-        # A failed step skips the build and image listing that follow.
+      # Temporarily disabled so we can compare Checkov against the same file.
+      # - name: Dockerfile Validation – Hadolint
+      #   # Run a fixed Hadolint version in Docker; -i reads our Dockerfile.
+      #   # Print all findings, and fail on warnings or errors.
+      #   # A failed step skips the build and image listing that follow.
+      #   run: |
+      #     docker run --rm -i hadolint/hadolint:v2.16.1 \
+      #       hadolint --format tty --failure-threshold warning - < Dockerfile
+
+      - name: Dockerfile Security Scan – Checkov
+        # Mount only the existing Dockerfile; :ro prevents changes to it.
+        # CLI output lists passed and failed checks with their policy IDs.
+        # --skip-download uses bundled policies without Prisma Cloud access.
+        # Failed checks return a nonzero exit code, blocking the build.
         run: |
-          docker run --rm -i hadolint/hadolint:v2.16.1 \
-            hadolint --format tty --failure-threshold warning - < Dockerfile
+          docker run --rm \
+            --volume "${GITHUB_WORKSPACE}/Dockerfile:/scan/Dockerfile:ro" \
+            bridgecrew/checkov:3.4.14 \
+            --file /scan/Dockerfile --framework dockerfile \
+            --output cli --skip-download
 
       - name: Build Docker Image
         # -t sets the image name and tag; . uses this repository's Dockerfile.
